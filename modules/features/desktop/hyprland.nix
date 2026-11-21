@@ -127,6 +127,9 @@
                 rounding = 18;
                 rounding_power = 2.5;
               };
+              # No automatic HDR switch for fullscreen windows: on the LG HDR 4K
+              # (4K only at 30 Hz over its link) the 10-bit signal blurs the image.
+              render.cm_auto_hdr = 0;
             };
 
             settings.bind = [
