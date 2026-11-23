@@ -13,7 +13,8 @@ NixOS + Home Manager dotfiles for a ThinkPad (NixOS, x86_64-linux), a Rock 5T (h
 # diff, then switch (asks for sudo itself); aliased as `reb`
 nh os switch ~/nix-config
 
-# Home-manager only, standalone (picks bosco@<hostname>); aliased as `hms`
+# Home-manager only, standalone (picks <user>@<hostname>: `hosts.<name>.user`,
+# default bosco; radxa@rock-5t on the Rock 5T); aliased as `hms`
 nh home switch ~/nix-config
 
 # Equivalents without nh
