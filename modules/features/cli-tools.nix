@@ -87,6 +87,7 @@
           claude-code
           gopass
           inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
+          inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.tack
           jq
           just
           glow

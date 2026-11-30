@@ -7,7 +7,7 @@
     "settings": {
       "nixd": {
         "nixpkgs": {
-          "expr": "import (builtins.getFlake \"/home/bosco/nix-config\").inputs.nixpkgs { }"
+          "expr": "import (import /home/bosco/nix-config/.tack { }).nixpkgs { }"
         },
         "formatting": {
           "command": ["nixfmt"]

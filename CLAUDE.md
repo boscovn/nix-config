@@ -45,15 +45,17 @@ nh also cleans weekly (`nh clean`, `base/nix.nix`: `--keep-since 7d --keep 5 --k
 
 ### Entry point
 
-`flake.nix` only declares inputs and hands everything to flake-parts:
+`flake.nix` declares no flake inputs: they are [tack](https://github.com/ealap/nix-tack) pins (`.tack/pins.toml`, locked in `.tack/pins.lock.json`; `flake.lock` is gone). It imports them, adds `self`, and hands everything to flake-parts:
 
 ```nix
-outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-  imports = [ (inputs.import-tree ./modules) ];
-};
+outputs = { self, ... }:
+  let inputs = import ./.tack { } // { inherit self; };
+  in inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    imports = [ (inputs.import-tree ./modules) ];
+  };
 ```
 
-[import-tree](https://github.com/vic/import-tree) imports every `.nix` file under `modules/` recursively, **except paths containing `/_`**. Use a `_` prefix for files that are not flake-parts modules: plain NixOS/home-manager modules imported by path (`_disko.nix`), or a module kept but not loaded (`desktop/_waybar.nix`; ashell is used instead). Non-Nix files sit next to the module that references them by path (`hardware/laptop-lid.lua`, `desktop/display-mirror.lua`, `email/notmuch-notify.py`). Inputs are written by hand in `flake.nix` (no flake-file).
+[import-tree](https://github.com/vic/import-tree) imports every `.nix` file under `modules/` recursively, **except paths containing `/_`**. Use a `_` prefix for files that are not flake-parts modules: plain NixOS/home-manager modules imported by path (`_disko.nix`), or a module kept but not loaded (`desktop/_waybar.nix`; ashell is used instead). Non-Nix files sit next to the module that references them by path (`hardware/laptop-lid.lua`, `desktop/display-mirror.lua`, `email/notmuch-notify.py`). Pins are managed with the `tack` CLI (installed by `cli-tools.nix` from the `tack` pin, so it matches the resolver it writes to `.tack/default.nix`): `tack look [-v] [pin]`, `tack update [pin]` (instead of `nix flake update`), `tack undo`/`redo`, `tack add <name> <url>`, `tack tree`, `tack dedup`; follows/omits are declared in `pins.toml`. `git add .tack` after changing pins. Since the flake itself has no inputs, flake-parts' `perSystem` `pkgs` is set explicitly in `flake/systems.nix`, and anything outside the flake reaches nixpkgs with `(import ~/nix-config/.tack { }).nixpkgs` (nixd's config in `claude-plugins/nixd-lsp`), not `(builtins.getFlake …).inputs`.
 
 ### Plumbing (`modules/flake/`)
 
