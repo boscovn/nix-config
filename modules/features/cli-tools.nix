@@ -84,6 +84,7 @@
       home.packages =
         with pkgs;
         [
+          antigravity-cli
           claude-code
           gopass
           inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
