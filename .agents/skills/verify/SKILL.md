@@ -21,7 +21,7 @@ Never switch (`nh os switch`, `nh home switch`, `nixos-rebuild switch`): that is
    nh home build ~/nix-config   # standalone home-manager
    ```
    Inspect generated files in the result (e.g. `nix build --no-link --print-out-paths '.#homeConfigurations."bosco@thinkpad".activationPackage'`, then `home-files/...`) when the change is about their content.
-5. **Portability**, when `homeManager.base` changed: the throwaway aarch64-darwin host from CLAUDE.md ("Checking portability"), then delete it.
+5. **Portability**, when `homeManager.base` changed: the throwaway aarch64-darwin host from AGENTS.md ("Checking portability"), then delete it.
 6. **`nix flake check`** before committing changes to `modules/flake/` or templates.
 
 Report what ran and what didn't, and remind the user to `reb`/`hms` to apply.

@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents (Antigravity) when working with code in this repository.
 
 ## Overview
 
@@ -55,7 +55,7 @@ outputs = { self, ... }:
   };
 ```
 
-[import-tree](https://github.com/vic/import-tree) imports every `.nix` file under `modules/` recursively, **except paths containing `/_`**. Use a `_` prefix for files that are not flake-parts modules: plain NixOS/home-manager modules imported by path (`_disko.nix`), or a module kept but not loaded (`desktop/_waybar.nix`; ashell is used instead). Non-Nix files sit next to the module that references them by path (`hardware/laptop-lid.lua`, `desktop/display-mirror.lua`, `email/notmuch-notify.py`). Pins are managed with the `tack` CLI (installed by `cli-tools.nix` from the `tack` pin, so it matches the resolver it writes to `.tack/default.nix`): `tack look [-v] [pin]`, `tack update [pin]` (instead of `nix flake update`), `tack undo`/`redo`, `tack add <name> <url>`, `tack tree`, `tack dedup`; follows/omits are declared in `pins.toml`. `git add .tack` after changing pins. Since the flake itself has no inputs, flake-parts' `perSystem` `pkgs` is set explicitly in `flake/systems.nix`, and anything outside the flake reaches nixpkgs with `(import ~/nix-config/.tack { }).nixpkgs` (nixd's config in `claude-plugins/nixd-lsp`), not `(builtins.getFlake …).inputs`.
+[import-tree](https://github.com/vic/import-tree) imports every `.nix` file under `modules/` recursively, **except paths containing `/_`**. Use a `_` prefix for files that are not flake-parts modules: plain NixOS/home-manager modules imported by path (`_disko.nix`), or a module kept but not loaded (`desktop/_waybar.nix`; ashell is used instead). Non-Nix files sit next to the module that references them by path (`hardware/laptop-lid.lua`, `desktop/display-mirror.lua`, `email/notmuch-notify.py`). Pins are managed with the `tack` CLI (installed by `cli-tools.nix` from the `tack` pin, so it matches the resolver it writes to `.tack/default.nix`): `tack look [-v] [pin]`, `tack update [pin]` (instead of `nix flake update`), `tack undo`/`redo`, `tack add <name> <url>`, `tack tree`, `tack dedup`; follows/omits are declared in `pins.toml`. `git add .tack` after changing pins. Since the flake itself has no inputs, flake-parts' `perSystem` `pkgs` is set explicitly in `flake/systems.nix`, and anything outside the flake reaches nixpkgs with `(import ~/nix-config/.tack { }).nixpkgs`, not `(builtins.getFlake …).inputs`.
 
 ### Plumbing (`modules/flake/`)
 
@@ -88,7 +88,7 @@ Conventions:
 - **DDC/CI** (`hardware/ddc.nix`, `nixos.ddc` + `homeManager.ddc`): i2c access and ddcutil. The `ddc-volume` user service mirrors the default sink's volume (0 when muted) to the monitor's speaker volume (VCP 0x62) while that sink is a DDC-capable monitor's HDMI/DP audio, matched by the sink's `node.nick` (the ELD name) against the EDID model ddcutil reports. One way only; replugging resyncs.
 - **KDE Connect**: daemon and indicator in home-manager; the NixOS side only opens the firewall (`programs.kdeconnect.package = null`) and enables `hypr-kdeconnect-fix` (flake input).
 - **Neovim** lives in its own flake (`~/nvim`, github:boscovn/nvim, nixvim, tokyonight; not themed by stylix). `neovim.nix` installs an `nvim`/`vim` launcher and sets `EDITOR` (`home.sessionVariables` + systemd user env).
-- **Dev tooling** (`cli-tools.nix`): direnv with nix-direnv (`use flake` in `.envrc`), devenv; Claude Code is wrapped with nodejs, uv and python3 appended to its PATH (for plugins). Global git ignores (`git.nix`): `.direnv/`, `**/.claude/settings.local.json`.
+- **Dev tooling** (`cli-tools.nix`): direnv with nix-direnv (`use flake` in `.envrc`), devenv; `antigravity-cli` (`agy`) and Claude Code are wrapped with nodejs, uv, python3 and `mcp-nixos` appended to their PATH (for plugins/MCP). Global git ignores (`git.nix`): `.direnv/`, `**/.claude/settings.local.json`.
 - **nixbuild** (`services/nixbuild.nix`): eu.nixbuild.net as remote builder for x86_64-linux and aarch64-linux, with a dedicated ssh key from the host's sops secrets (`nixbuild-ssh-key`; creating one for a new host: see the file).
 - **Secrets** (`secrets.nix`): sops-nix. Recipients in `.sops.yaml` (bosco's GPG key + each host's age key from its ssh host key, `ssh-to-age`); a host's secrets in `modules/hosts/<name>/secrets.yaml` (its `sops.defaultSopsFile`), edited with `sops <file>`, `sops updatekeys <file>` after changing recipients. A feature needing a secret imports `nixos.secrets` itself and declares `sops.secrets.<name>` (nixbuild's ssh key → `/run/secrets/nixbuild-ssh-key`). home-manager decrypts with `~/.config/sops/age/keys.txt` (placed by hand). gopass stays for interactive passwords.
 - **XDG** (`xdg.nix`, base): keeps `~` clean. `home.preferXdgDirectories`, zsh's `ZDOTDIR` (`~/.config/zsh`; on NixOS set in `/etc/zshenv`, so no `~/.zshenv`), Nix's `use-xdg-base-directories`, gnupg in `~/.local/share/gnupg`, and env vars for tools without a module (cargo, rustup, docker, ...). New features should put their files under `xdg.*Home` too.

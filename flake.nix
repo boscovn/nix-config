@@ -6,7 +6,7 @@
   # flake-parts expects `inputs.self`, so it is added here.
 
   # Every .nix file under modules/ is a flake-parts module (import-tree);
-  # paths containing `/_` are skipped. See CLAUDE.md.
+  # paths containing `/_` are skipped. See AGENTS.md.
   outputs =
     { self, ... }:
     let
