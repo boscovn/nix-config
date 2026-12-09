@@ -13,7 +13,7 @@ in
   };
 
   homeManager.${name} =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       # The release this home was first set up with (by its earlier standalone
       # home-manager config); never change it.
@@ -21,17 +21,14 @@ in
       # Desktop entries, XDG_DATA_DIRS and locale on a non-NixOS distribution.
       targets.genericLinux.enable = true;
 
-      # Installed outside Nix on this board: ~/.local/bin and rustup's cargo.
+      # Installed outside Nix on this board: ~/.local/bin and rustup's cargo
+      # (CARGO_HOME is under xdg.dataHome, xdg.nix).
       home.sessionPath = [
         "$HOME/.local/bin"
-        "$HOME/.cargo/bin"
+        "${config.xdg.dataHome}/cargo/bin"
       ];
       # Completions for Docker (from Docker's apt repository).
       programs.zsh.initContent = "fpath+=~/.zsh/completions";
-
-      # Secrets decrypt with this host's own age key
-      # (~/.config/sops/age/keys.txt, made here with age-keygen; .sops.yaml).
-      sops.defaultSopsFile = ./secrets.yaml;
 
       home.packages = with pkgs; [
         _7zz

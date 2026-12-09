@@ -8,6 +8,10 @@
 # - sync.nix: mail-sync and the imapnotify (IMAP IDLE) services
 # - notify.nix (+ notmuch-notify.py): new-mail notification daemon, mail-open
 # - aerc.nix: aerc settings, query map, viewer filters
+{ config, ... }:
+let
+  inherit (config.my) fullName email;
+in
 {
   homeManager.email =
     { config, pkgs, ... }:
@@ -35,7 +39,7 @@
 
       accounts.email = {
         accounts.personal = {
-          address = "bosco@vallejonagera.xyz";
+          address = email;
           imap.host = "imap.hostinger.com";
           mbsync = {
             enable = true;
@@ -52,17 +56,17 @@
           aerc.enable = false;
           inherit folders;
           primary = true;
-          realName = "Bosco Vallejo-Nágera";
-          passwordCommand = "gopass show -o bosco@vallejonagera.xyz";
+          realName = fullName;
+          passwordCommand = "gopass show -o ${email}";
           smtp = {
             host = "smtp.hostinger.com";
           };
-          userName = "bosco@vallejonagera.xyz";
+          userName = email;
         };
         accounts.old = {
           address = "bosco@no8do.com";
           userName = "bosco@no8do.com";
-          realName = "Bosco Vallejo-Nágera";
+          realName = fullName;
           imap.host = "no8do-com.correoseguro.dinaserver.com";
           smtp.host = "no8do-com.correoseguro.dinaserver.com";
           mbsync = {
@@ -77,10 +81,10 @@
       };
 
       # Address book for aerc's address-book-cmd (aerc.nix).
-      home.file.".config/maildir-rank-addr/config".text = /* toml */ ''
+      xdg.configFile."maildir-rank-addr/config".text = /* toml */ ''
         maildir = "~/Maildir/"
         addresses = [
-          "bosco@vallejonagera.xyz",
+          "${email}",
           "bosco@no8do.com"
         ]
         template = "{{.Address}}\t{{.Name}}"

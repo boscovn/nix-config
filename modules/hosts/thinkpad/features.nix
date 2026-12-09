@@ -1,7 +1,11 @@
-# What the thinkpad runs: importing a feature enables it.
+# What this host runs: importing a feature enables it.
 { config, ... }:
+let
+  name = baseNameOf ./.;
+  slots = config;
+in
 {
-  nixos.thinkpad.imports = with config.nixos; [
+  nixos.${name}.imports = with slots.nixos; [
     base
     gui
     nvidia
@@ -21,7 +25,7 @@
     # howdy  # paused: face match kept returning "no match"
   ];
 
-  homeManager.thinkpad.imports = with config.homeManager; [
+  homeManager.${name}.imports = with slots.homeManager; [
     base
     gui
     email

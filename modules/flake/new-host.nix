@@ -47,6 +47,7 @@ in
         name = "new-host";
         runtimeInputs = with pkgs; [
           coreutils
+          gnugrep
           gnused
           git
           gum
@@ -197,24 +198,9 @@ in
               echo '  ];'
               echo
             fi
-            if [[ ,$home_sel, == *,gui,* ]]; then
-              echo '  homeManager.''${name} ='
-              echo '    { config, lib, ... }:'
-              echo '    {'
-              echo '      imports = with slots.homeManager; ['
-              nix_list "$home_sel" | sed 's/^/  /'
-              echo '      ];'
-              echo '      # gui binds it to SUPER + Return.'
-              echo '      dotfiles.terminal = rec {'
-              echo '        package = config.programs.ghostty.package;'
-              echo '        newWindow = "''${lib.getExe package} +new-window";'
-              echo '      };'
-              echo '    };'
-            else
-              echo '  homeManager.''${name}.imports = with slots.homeManager; ['
-              nix_list "$home_sel"
-              echo '  ];'
-            fi
+            echo '  homeManager.''${name}.imports = with slots.homeManager; ['
+            nix_list "$home_sel"
+            echo '  ];'
             echo '}'
           } >"$host/features.nix"
 

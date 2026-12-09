@@ -27,9 +27,10 @@
           pkgs.findutils
         ];
         text = ''
-          find ${library} ! -group media -exec chgrp media {} +
-          find ${library} -type f ! -perm -664 -exec chmod g+rw,o+r {} +
-          find ${library} -type d ! -perm -2775 -exec chmod g+rwxs,o+rx {} +
+          library=${lib.escapeShellArg library}
+          find "$library" ! -group media -exec chgrp media {} +
+          find "$library" -type f ! -perm -664 -exec chmod g+rw,o+r {} +
+          find "$library" -type d ! -perm -2775 -exec chmod g+rwxs,o+rx {} +
         '';
       };
 
@@ -38,7 +39,7 @@
         runtimeInputs = [ pkgs.unflac ];
         text = ''
           exec ${pkgs.python3}/bin/python3 ${./cue-split.py} \
-            --originals ${dirOf library}/cue-originals "$@"
+            --originals ${lib.escapeShellArg "${dirOf library}/cue-originals"} "$@"
         '';
       };
     in
@@ -48,14 +49,9 @@
         package = pkgs.symlinkJoin {
           name = "beets-umask-${pkgs.beets.version}";
           paths = [ pkgs.beets ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
-            rm $out/bin/beet
-            cat >$out/bin/beet <<EOF
-            #!${pkgs.runtimeShell}
-            umask 002
-            exec ${pkgs.beets}/bin/beet "\$@"
-            EOF
-            chmod +x $out/bin/beet
+            wrapProgram $out/bin/beet --run 'umask 002'
           '';
         };
         settings = {

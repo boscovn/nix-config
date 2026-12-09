@@ -26,7 +26,10 @@ local function internal_from_kernel()
   end
   local found = nil
   for entry in drm:lines() do
-    found = found or entry:match("^card%d+%-(eDP%-%d+)$") or entry:match("^card%d+%-(LVDS%-%d+)$") or entry:match("^card%d+%-(DSI%-%d+)$")
+    found = found
+      or entry:match("^card%d+%-(eDP%-%d+)$")
+      or entry:match("^card%d+%-(LVDS%-%d+)$")
+      or entry:match("^card%d+%-(DSI%-%d+)$")
   end
   drm:close()
   return found

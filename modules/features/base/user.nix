@@ -1,12 +1,15 @@
 { config, ... }:
+let
+  inherit (config.my) fullName;
+in
 {
   nixos.base =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.zsh.enable = true;
-      users.users.${config.my.user} = {
+      users.users.${config.dotfiles.user} = {
         isNormalUser = true;
-        description = "Bosco";
+        description = fullName;
         extraGroups = [
           "adbusers"
           "networkmanager"

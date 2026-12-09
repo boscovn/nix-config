@@ -64,7 +64,7 @@
           let
             zsh = lib.getExe config.programs.zsh.package;
           in
-          lib.mkIf (!config.dotfiles.nixos) ''
+          lib.mkIf (!config.dotfiles.nixos && !config.dotfiles.nixOnDroid) ''
             if [ "$SHLVL" = 1 ] && [ -z "$BASH_EXECUTION_STRING" ] && [ -x ${zsh} ]; then
               export SHELL=${zsh}
               if shopt -q login_shell; then exec ${zsh} -l; else exec ${zsh}; fi

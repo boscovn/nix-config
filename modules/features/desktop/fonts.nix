@@ -2,9 +2,12 @@
   nixos.gui =
     { pkgs, ... }:
     {
-      fonts.packages = [
-        pkgs.nerd-fonts.fira-code
-        pkgs.font-awesome
+      fonts.packages = with pkgs; [
+        corefonts
+        font-awesome
+        liberation_ttf
+        nerd-fonts.fira-code
+        vista-fonts
       ];
     };
 }

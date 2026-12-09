@@ -32,7 +32,7 @@
         description = "Hyprland keyboard layouts (first one is active; alt+shift toggles).";
       };
 
-      # Set by each host (no default).
+      # Defaults to Ghostty (ghostty.nix); a host can override it.
       options.dotfiles.terminal = lib.mkOption {
         description = "The preferred terminal.";
         example = lib.literalExpression ''

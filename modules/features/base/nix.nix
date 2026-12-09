@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ lib, ... }:
 let
   # Checked before any build, local or on nixbuild.
   substituters = [
@@ -19,26 +19,28 @@ let
   ];
 in
 {
-  nixos.base = {
-    # System-wide so `reb` (nix run as root) uses them too, not only the user's
-    # ~/.config/nix/nix.conf.
-    nix.settings = {
-      inherit substituters trusted-public-keys experimental-features;
-      trusted-users = [ config.my.user ];
-    };
+  nixos.base =
+    { config, ... }:
+    {
+      # System-wide so `reb` (nix run as root) uses them too, not only the user's
+      # ~/.config/nix/nix.conf.
+      nix.settings = {
+        inherit substituters trusted-public-keys experimental-features;
+        trusted-users = [ config.dotfiles.user ];
+      };
 
-    # Weekly `nh clean all` (system and user generations, then GC), keeping
-    # the last 5 and anything from the past week.
-    programs.nh = {
-      enable = true;
-      clean = {
+      # Weekly `nh clean all` (system and user generations, then GC), keeping
+      # the last 5 and anything from the past week.
+      programs.nh = {
         enable = true;
-        # --keep-one: direnv roots stay per project (aged out, an unchanged
-        # project would re-evaluate on its next `cd`).
-        extraArgs = "--keep-since 7d --keep 5 --keep-one";
+        clean = {
+          enable = true;
+          # --keep-one: direnv roots stay per project (aged out, an unchanged
+          # project would re-evaluate on its next `cd`).
+          extraArgs = "--keep-since 7d --keep 5 --keep-one";
+        };
       };
     };
-  };
 
   # Nix-on-Droid's /etc/nix/nix.conf (cache.nixos.org is in by default).
   nixOnDroid.base.nix = {
@@ -49,12 +51,13 @@ in
 
   # nh (`reb` / `hms` in shell.nix): builds with a progress view, shows a
   # diff of what changed, then switches. Portable, so `nh home switch` works on
-  # any host; it picks `<user>@<hostname>` and `nh os` the hostname by itself.
+  # any host except Nix-on-Droid (which nh doesn't support; `flake` is still
+  # set so shell.nix's `reb` alias reads the single flake path).
   homeManager.base =
     { config, ... }:
     {
       programs.nh = {
-        enable = true;
+        enable = !config.dotfiles.nixOnDroid;
         flake = "${config.home.homeDirectory}/nix-config";
       };
     };

@@ -1,5 +1,9 @@
 # aerc (homeManager.email): one notmuch-backed account (`meta`, also used by
 # notify.nix's mail-open) whose folders are the query map, plus viewer filters.
+{ config, ... }:
+let
+  inherit (config.my) fullName email;
+in
 {
   homeManager.email =
     {
@@ -27,6 +31,7 @@
         name = "xlsx-view";
         runtimeInputs = [
           pkgs.coreutils
+          pkgs.gnused
           pkgs.xlsx2csv
         ];
         text = ''
@@ -205,7 +210,7 @@
           meta = {
             source = "notmuch://";
             exclude-tags = "archive,spam";
-            from = "Bosco Vallejo-Nágera <bosco@vallejonagera.xyz>";
+            from = "${fullName} <${email}>";
             outgoing = "msmtp --read-envelope-from --read-recipients";
             multi-file-strategy = "act-all";
             # Resolves folder names below against ~/Maildir/personal, which is
@@ -214,7 +219,7 @@
             copy-to = personal.folders.sent;
             postpone = personal.folders.drafts;
 
-            query-map = "${config.home.homeDirectory}/.config/aerc/query-map";
+            query-map = "${config.xdg.configHome}/aerc/query-map";
           };
         };
         extraConfig = {
@@ -227,7 +232,7 @@
           compose = {
             file-picker-cmd = "${pkgs.yazi}/bin/yazi --chooser-file %f";
             # Built from ~/Maildir by maildir-rank-addr (default.nix).
-            address-book-cmd = "${pkgs.ripgrep}/bin/rg --color=never -m 100 %s ${config.home.homeDirectory}/.cache/maildir-rank-addr/addressbook.tsv";
+            address-book-cmd = "${pkgs.ripgrep}/bin/rg --color=never -m 100 %s ${config.xdg.cacheHome}/maildir-rank-addr/addressbook.tsv";
           };
           # Bundled filters (wrap, colorize, html, calendar) are on aerc's
           # filter PATH, so they're referenced by name.
@@ -235,7 +240,7 @@
         };
       };
 
-      home.file.".config/aerc/query-map".text = ''
+      xdg.configFile."aerc/query-map".text = ''
         Inbox	tag:inbox and not tag:sent and not tag:trash and not tag:spam
         Unread	tag:unread and not tag:spam and not tag:trash
         Sent	${folder personal.folders.sent}

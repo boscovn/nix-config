@@ -1,6 +1,5 @@
 {
   "$declared": {
-    "ashell": "github:MalpenZibo/ashell",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
     "home-manager": "github:nix-community/home-manager",
@@ -13,15 +12,6 @@
     "stylix": "github:danth/stylix",
     "tack": "github:ealap/nix-tack",
     "treefmt-nix": "github:numtide/treefmt-nix"
-  },
-  "ashell": {
-    "type": "github",
-    "owner": "MalpenZibo",
-    "repo": "ashell",
-    "rev": "0c471d32b681caabbccffd90a0e0cf173fc45490",
-    "narHash": "sha256-KlFf/5vMPDLrROufI0mX3APnNoGn1RPnYK88TxR03Fo=",
-    "lastModified": 1796382125,
-    "public": true
   },
   "disko": {
     "type": "github",

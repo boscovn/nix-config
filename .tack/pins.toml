@@ -11,8 +11,9 @@
 # all_follow maps input names at every depth to the top-level pin they follow
 # opt out per-input with exclude_follow, scope with flake: or tack:
 [all_follow]
-# nixpkgs = "nixpkgs"
-# nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
+nixpkgs = "nixpkgs"
+nixpkgs-lib = "nixpkgs"
+home-manager = "home-manager"
 
 # recursively omit selected upstream inputs from every top-level pin
 [omit_inputs]
@@ -57,32 +58,17 @@
 #                   asset that isn't a release download
 [inputs]
 
-[inputs.ashell]
-url = "github:MalpenZibo/ashell"
-
 [inputs.disko]
 url = "github:nix-community/disko"
-
-[inputs.disko.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
 
-[inputs.flake-parts.follows]
-nixpkgs-lib = "nixpkgs"
-
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
 
-[inputs.home-manager.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.hypr-kdeconnect-fix]
 url = "github:boscovn/hypr-kdeconnect-fix-flake"
-
-[inputs.hypr-kdeconnect-fix.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.import-tree]
 url = "github:vic/import-tree"
@@ -90,24 +76,14 @@ url = "github:vic/import-tree"
 [inputs.nix-on-droid]
 url = "github:nix-community/nix-on-droid"
 
-[inputs.nix-on-droid.follows]
-home-manager = "home-manager"
-nixpkgs = "nixpkgs"
-
 [inputs.nixos-wsl]
 url = "github:nix-community/NixOS-WSL"
-
-[inputs.nixos-wsl.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixos-unstable"
 
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
-
-[inputs.sops-nix.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.stylix]
 url = "github:danth/stylix"
@@ -117,9 +93,6 @@ url = "github:danth/stylix"
 [inputs.tack]
 url = "github:ealap/nix-tack"
 omit_inputs = ["fenix"]
-
-[inputs.tack.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"

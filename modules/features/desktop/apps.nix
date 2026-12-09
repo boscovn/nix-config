@@ -5,17 +5,13 @@
     {
       home.packages = with pkgs; [
         android-tools
-        corefonts
-        firefox
         kdePackages.dolphin
-        liberation_ttf
         libva-utils
         onlyoffice-desktopeditors
         pavucontrol
         telegram-desktop
         usbutils
         v4l-utils
-        vista-fonts
         wdisplays # arrange displays live (wlr-output-management); not saved
       ];
       programs.foot.enable = true;

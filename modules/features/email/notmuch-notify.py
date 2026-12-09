@@ -39,7 +39,7 @@ MAX_INDIVIDUAL = 5
 CODE_LIFETIME = 10 * 60  # seconds a notification with a one-time code stays
 SD_LISTEN_FDS_START = 3
 # Zero-width and bidi control characters, used by some senders to dodge filters.
-INVISIBLE = re.compile("[​-‏‪-‮⁠-⁤﻿]")
+INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 
 
 def log(*args):
@@ -167,11 +167,7 @@ def one_time_code(subject, text):
         keywords = list(KEYWORDS.finditer(before))
         # The keyword's sentence: "...security. Coinbase · Oakland, CA 94607"
         # is an address after the end of it.
-        if (
-            keywords
-            and not re.search(r"[.!?](?:\s|$)", before[keywords[-1].end() :])
-            and not MEETING.search(before)
-        ):
+        if keywords and not re.search(r"[.!?](?:\s|$)", before[keywords[-1].end() :]) and not MEETING.search(before):
             return m.group(1)
         # A code-ish subject and the number standing on its own line.
         line = body[body.rfind("\n", 0, start) + 1 : (body.find("\n", end) + 1 or len(body) + 1) - 1]
@@ -205,7 +201,15 @@ def build_notes(batch):
     senders = sorted({sender(m.get("from")) for m in messages})
     more = len(senders) - MAX_INDIVIDUAL
     body = "From " + ", ".join(senders[:MAX_INDIVIDUAL]) + (f" and {more} more" if more > 0 else "")
-    return [(f"{len(messages)} new messages", body, id_query([m["id"] for m in messages]), False, None)]
+    return [
+        (
+            f"{len(messages)} new messages",
+            body,
+            id_query([m["id"] for m in messages]),
+            False,
+            None,
+        )
+    ]
 
 
 def listening_socket(path):
@@ -259,7 +263,10 @@ class Daemon:
     def show(self, notes):
         for summary, body, query, view, code in notes:
             if self.print_only:
-                print(f"{summary}: {body}\n  open: {'--view ' if view else ''}{query}", flush=True)
+                print(
+                    f"{summary}: {body}\n  open: {'--view ' if view else ''}{query}",
+                    flush=True,
+                )
                 continue
             # The body is markup for most notification servers; summaries aren't.
             n = Notify.Notification.new(summary, html.escape(body), self.icon)
@@ -294,11 +301,20 @@ class Daemon:
 def main():
     runtime = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--socket", default=f"{runtime}/notmuch-notify.sock", help="when not socket-activated")
+    parser.add_argument(
+        "--socket",
+        default=f"{runtime}/notmuch-notify.sock",
+        help="when not socket-activated",
+    )
     parser.add_argument("--icon", default="mail-unread", help="icon name or file path")
     parser.add_argument("--open", dest="open_cmd", help="command run with a notmuch query on click")
     parser.add_argument("--copy", dest="copy_cmd", help="command a one-time code is piped to")
-    parser.add_argument("--print", dest="print_only", action="store_true", help="print instead of notifying")
+    parser.add_argument(
+        "--print",
+        dest="print_only",
+        action="store_true",
+        help="print instead of notifying",
+    )
     parser.add_argument(
         "--detect",
         action="store_true",

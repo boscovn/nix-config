@@ -1,7 +1,9 @@
 {
-  nixos.base = {
-    boot.loader.systemd-boot.enable = true;
-    boot.loader.efi.canTouchEfiVariables = true;
-    services.fwupd.enable = true;
-  };
+  nixos.base =
+    { lib, ... }:
+    {
+      boot.loader.systemd-boot.enable = lib.mkDefault true;
+      boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+      services.fwupd.enable = lib.mkDefault true;
+    };
 }

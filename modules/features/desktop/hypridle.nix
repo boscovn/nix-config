@@ -1,6 +1,9 @@
 {
   homeManager.gui =
-    { pkgs, ... }:
+    { config, lib, ... }:
+    let
+      hyprlock = lib.getExe config.programs.hyprlock.package;
+    in
     {
       services.hypridle = {
         enable = true;
@@ -8,13 +11,13 @@
           general = {
             after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
             ignore_dbus_inhibit = false;
-            lock_cmd = "hyprlock";
+            lock_cmd = hyprlock;
           };
 
           listener = [
             {
               timeout = 900;
-              on-timeout = "${pkgs.hyprlock}/bin/hyprlock";
+              on-timeout = hyprlock;
             }
             {
               timeout = 1200;

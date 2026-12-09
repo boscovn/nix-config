@@ -45,11 +45,22 @@ let
     };
   };
 
+  # Facts about the host for NixOS modules (mirrors hostModule's dotfiles.user).
+  nixosHostModule = host: { lib, ... }: {
+    options.dotfiles.user = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      description = "The host's user (hosts.<name>.user).";
+    };
+    config.dotfiles.user = host.user;
+  };
+
   mkSystem =
     name: host:
     nixpkgs.lib.nixosSystem {
       inherit (host) system;
       modules = [
+        (nixosHostModule host)
         {
           nixpkgs.config = nixpkgsConfig host;
           networking.hostName = name;

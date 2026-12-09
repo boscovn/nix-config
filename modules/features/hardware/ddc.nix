@@ -9,12 +9,13 @@
 # its ELD, the same as the EDID model ddcutil reports, which is how the sink
 # is matched to a display: plugging such a monitor in is enough. One way
 # only: the monitor's own buttons don't change the sink.
-{ config, ... }:
 {
-  nixos.ddc = {
-    hardware.i2c.enable = true;
-    users.users.${config.my.user}.extraGroups = [ "i2c" ];
-  };
+  nixos.ddc =
+    { config, ... }:
+    {
+      hardware.i2c.enable = true;
+      users.users.${config.dotfiles.user}.extraGroups = [ "i2c" ];
+    };
 
   homeManager.ddc =
     { lib, pkgs, ... }:

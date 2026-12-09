@@ -25,7 +25,12 @@
   };
 
   homeManager.base =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       inherit (config.xdg)
         configHome
@@ -33,6 +38,7 @@
         stateHome
         cacheHome
         ;
+      hasSystemd = pkgs.stdenv.hostPlatform.isLinux && !config.dotfiles.nixOnDroid;
     in
     {
       xdg.enable = true;
@@ -51,24 +57,20 @@
         '';
       };
       home.file.".zshenv".enable = lib.mkIf config.dotfiles.nixos false;
-      # Also in the session's environment: terminals with shell integration
-      # (ghostty) start zsh with their own ZDOTDIR, so /etc/zshenv skips, and
-      # hand back only a ZDOTDIR they inherited (else they read ~/.zshenv).
-      systemd.user.sessionVariables.ZDOTDIR = config.programs.zsh.dotDir;
 
       programs.bash.historyFile = "${stateHome}/bash/history";
 
       # mv ~/.gnupg ~/.local/share/gnupg (after `gpgconf --kill all`).
       programs.gpg.homedir = "${dataHome}/gnupg";
-      # For user services too (mbsync's `gopass show` in email/).
-      systemd.user.sessionVariables.GNUPGHOME = config.programs.gpg.homedir;
 
-      # Nothing loads it on Wayland; it's written for XWayland clients that
-      # read it by hand.
-      xresources.path = "${configHome}/X11/xresources";
-
-      # Its copy of the GTK theme in ~/.themes is for Flatpak apps (none here).
-      stylix.targets.gtk.flatpakSupport.enable = false;
+      # Also in the systemd user session's environment: terminals with shell
+      # integration (ghostty) start zsh with their own ZDOTDIR (so /etc/zshenv
+      # skips) and hand back only an inherited one; user services (mbsync's
+      # `gopass show` in email/) need GNUPGHOME too.
+      systemd.user.sessionVariables = lib.mkIf hasSystemd {
+        ZDOTDIR = config.programs.zsh.dotDir;
+        GNUPGHOME = config.programs.gpg.homedir;
+      };
 
       # mv ~/go ~/.local/share/go
       programs.go.env.GOPATH = "${dataHome}/go";
@@ -86,5 +88,16 @@
         W3M_DIR = "${dataHome}/w3m";
         PYTHON_HISTORY = "${stateHome}/python/history";
       };
+    };
+
+  homeManager.gui =
+    { config, ... }:
+    {
+      # Nothing loads it on Wayland; it's written for XWayland clients that
+      # read it by hand.
+      xresources.path = "${config.xdg.configHome}/X11/xresources";
+
+      # Its copy of the GTK theme in ~/.themes is for Flatpak apps (none here).
+      stylix.targets.gtk.flatpakSupport.enable = false;
     };
 }

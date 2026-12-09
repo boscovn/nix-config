@@ -30,32 +30,24 @@ in
       };
       nix = {
         distributedBuilds = true;
-        buildMachines = [
-          {
-            hostName = "eu.nixbuild.net";
-            system = "x86_64-linux";
-            maxJobs = 100;
-            supportedFeatures = [
-              "benchmark"
-              "big-parallel"
-              "ca-derivations"
-              "kvm"
-              "nixos-test"
+        buildMachines =
+          map
+            (system: {
+              inherit system;
+              hostName = "eu.nixbuild.net";
+              maxJobs = 100;
+              supportedFeatures = [
+                "benchmark"
+                "big-parallel"
+                "ca-derivations"
+                "kvm"
+                "nixos-test"
+              ];
+            })
+            [
+              "x86_64-linux"
+              "aarch64-linux"
             ];
-          }
-          {
-            hostName = "eu.nixbuild.net";
-            system = "aarch64-linux";
-            maxJobs = 100;
-            supportedFeatures = [
-              "benchmark"
-              "big-parallel"
-              "ca-derivations"
-              "kvm"
-              "nixos-test"
-            ];
-          }
-        ];
         # Let the builder fetch dependencies from binary caches itself instead
         # of uploading them from this machine.
         settings.builders-use-substitutes = true;
