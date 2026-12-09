@@ -10,6 +10,8 @@
       ...
     }:
     {
+      programs.mise.enable = true;
+      programs.mise.enableZshIntegration = true;
       # glab as credential helper for GitLab (what `glab auth login` would
       # write to the read-only config); gh does the same for GitHub through
       # programs.gh.gitCredentialHelper (git.nix). The empty entry resets other
